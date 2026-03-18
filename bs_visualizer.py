@@ -15,24 +15,24 @@ CODE_STANDARD = """def binary_search(arr, target):
     return -1"""
 
 CODE_LEFTMOST = """def leftmost_bs(arr, target):
-    left, right = 0, len(arr)
-    while left < right:
+    left, right = 0, len(arr) - 1
+    while left <= right:
         mid = (left + right) // 2
         if arr[mid] < target:
             left = mid + 1
         else:
-            right = mid
+            right = mid - 1
     return left"""
 
 CODE_RIGHTMOST = """def rightmost_bs(arr, target):
-    left, right = 0, len(arr)
-    while left < right:
+    left, right = 0, len(arr) - 1
+    while left <= right:
         mid = (left + right) // 2
         if arr[mid] <= target:
             left = mid + 1
         else:
-            right = mid
-    return left - 1"""
+            right = mid - 1
+    return right"""
 
 class BinarySearchVisualizer:
     def __init__(self, root):
@@ -116,28 +116,30 @@ class BinarySearchVisualizer:
         start_x = 50
         start_y = 200
         
+        # 1. Draw Array Boxes and Values
         for i, val in enumerate(self.arr):
             x0 = start_x + i * box_width
             y0 = start_y
             x1 = x0 + box_width
             y1 = y0 + box_height
             
-            # Draw box and text
             self.canvas.create_rectangle(x0, y0, x1, y1, fill="white", outline="black")
             self.canvas.create_text(x0 + box_width/2, y0 + box_height/2, text=str(val), font=("Arial", 12))
             self.canvas.create_text(x0 + box_width/2, y0 - 15, text=str(i), font=("Arial", 8), fill="gray")
             
-            # Pointers (Left=Green, Right=Yellow, Mid=Blue)
-            pointer_y = y1 + 20
-            if i == left:
-                self.canvas.create_text(x0 + box_width/4, pointer_y, text="L", fill="green", font=("Arial", 14, "bold"))
-            if i == right:
-                # Offset slightly if multiple pointers are on the same box
-                offset = box_width/2 if right == left else box_width/4 
-                self.canvas.create_text(x0 + offset, pointer_y, text="R", fill="#D4AF37", font=("Arial", 14, "bold")) # Darker yellow for visibility
-            if i == mid:
-                offset = box_width*0.75 if mid in (left, right) else box_width/2
-                self.canvas.create_text(x0 + offset, pointer_y, text="M", fill="blue", font=("Arial", 14, "bold"))
+        # 2. Draw Pointers (Independent of array bounds)
+        pointer_y = start_y + box_height + 20
+        
+        # Helper function to place pointers with fixed offsets to prevent overlapping
+        def draw_pointer(index, text, color, offset_factor):
+            if index is not None:
+                x = start_x + index * box_width + (box_width * offset_factor)
+                self.canvas.create_text(x, pointer_y, text=text, fill=color, font=("Arial", 14, "bold"))
+
+        # L at 25% of box width, M at 50%, R at 75%
+        draw_pointer(left, "L", "green", 0.25)
+        draw_pointer(mid, "M", "blue", 0.50)
+        draw_pointer(right, "R", "#D4AF37", 0.75)
 
     def highlight_code(self, line_num):
         self.code_text.tag_remove("highlight", "1.0", tk.END)
@@ -173,10 +175,10 @@ class BinarySearchVisualizer:
 
     def gen_leftmost(self):
         yield (2, None, None, None)
-        left, right = 0, len(self.arr)
+        left, right = 0, len(self.arr) - 1
         yield (3, left, right, None)
         
-        while left < right:
+        while left <= right:
             yield (4, left, right, None)
             mid = (left + right) // 2
             
@@ -187,16 +189,16 @@ class BinarySearchVisualizer:
             else:
                 yield (7, left, right, mid)
                 yield (8, left, right, mid)
-                right = mid
+                right = mid - 1
             yield (3, left, right, mid)
         yield (9, left, right, None)
 
     def gen_rightmost(self):
         yield (2, None, None, None)
-        left, right = 0, len(self.arr)
+        left, right = 0, len(self.arr) - 1
         yield (3, left, right, None)
         
-        while left < right:
+        while left <= right:
             yield (4, left, right, None)
             mid = (left + right) // 2
             
@@ -207,7 +209,7 @@ class BinarySearchVisualizer:
             else:
                 yield (7, left, right, mid)
                 yield (8, left, right, mid)
-                right = mid
+                right = mid - 1
             yield (3, left, right, mid)
         yield (9, left, right, None)
 
